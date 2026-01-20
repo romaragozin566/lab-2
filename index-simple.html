@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фитнес-дашборд (Упрощенный)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-content h1 {
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .sidebar {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .widget-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .widget-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .widget-btn:hover {
+            background: #388E3C;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+        
+        .dashboard-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .widgets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            min-height: 300px;
+        }
+        
+        .widget {
+            background: white;
+            border-radius: 12px;
+            border-top: 5px solid #4CAF50;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .widget:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .widget-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .widget-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        
+        .widget-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        
+        .control-btn:hover {
+            background: #eee;
+        }
+        
+        .widget-content {
+            padding: 20px;
+        }
+        
+        .empty-dashboard {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .step-widget .steps {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4CAF50;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .step-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1><i class="fas fa-heartbeat"></i> Фитнес-дашборд</h1>
+                <p>Панель управления здоровьем и активностью</p>
+            </div>
+            <div class="user-info">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-user-circle" style="font-size: 24px;"></i>
+                    <span>Алексей Петров</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="sidebar">
+            <h2><i class="fas fa-plus-circle"></i> Добавить виджет</h2>
+            <div class="widget-buttons">
+                <button class="widget-btn" onclick="addWidget('stepCounter')">
+                    <i class="fas fa-walking"></i> Счётчик шагов
+                </button>
+                <button class="widget-btn" onclick="addWidget('weather')">
+                    <i class="fas fa-cloud-sun"></i> Погода
+                </button>
+                <button class="widget-btn" onclick="addWidget('quote')">
+                    <i class="fas fa-quote-left"></i> Цитата
+                </button>
+                <button class="widget-btn" onclick="addWidget('nutrition')">
+                    <i class="fas fa-apple-alt"></i> Питание
+                </button>
+                <button class="widget-btn" onclick="addWidget('water')">
+                    <i class="fas fa-tint"></i> Вода
+                </button>
+                <button class="widget-btn" onclick="clearDashboard()" style="background: #f44336;">
+                    <i class="fas fa-trash"></i> Очистить всё
+                </button>
+            </div>
+        </div>
+        
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-th-large"></i> Моя панель</h2>
+                <div>
+                    <span id="widgetCount">0</span> виджетов
+                </div>
+            </div>
+            
+            <div class="widgets-grid" id="widgetsContainer">
+                <div class="empty-dashboard">
+                    <i class="fas fa-plus-circle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                    <h3>Добавьте первый виджет</h3>
+                    <p>Используйте кнопки выше для добавления виджетов</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let widgets = [];
+        let widgetIdCounter = 1;
+        
+        function addWidget(type) {
+            const container = document.getElementById('widgetsContainer');
+            const emptyMessage = container.querySelector('.empty-dashboard');
+            
+            if (emptyMessage) {
+                emptyMessage.remove();
+            }
+            
+            const widgetId = `widget-${widgetIdCounter++}`;
+            let widget;
+            
+            switch(type) {
+                case 'stepCounter':
+                    widget = createStepCounterWidget(widgetId);
+                    break;
+                case 'weather':
+                    widget = createWeatherWidget(widgetId);
+                    break;
+                case 'quote':
+                    widget = createQuoteWidget(widgetId);
+                    break;
+                case 'nutrition':
+                    widget = createNutritionWidget(widgetId);
+                    break;
+                case 'water':
+                    widget = createWaterWidget(widgetId);
+                    break;
+                default:
+                    return;
+            }
+            
+            widgets.push({id: widgetId, type: type});
+            container.appendChild(widget);
+            updateWidgetCount();
+            showNotification(`Виджет добавлен!`);
+        }
+        
+        function createStepCounterWidget(id) {
+            const div = document.createElement('div');
+            div.className = 'widget step-widget';
+            div.id = id;
+            div.innerHTML = `
+                <div class="widget-header">
+                    <div class="widget-title">
+                        <i class="fas fa-walking"></i>
+                        <span>Счётчик шагов</span>
+                    </div>
+                    <div class="widget-controls">
+                        <button class="control-btn" onclick="toggleMinimize('${id}')">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button class="control-btn" onclick="removeWidget('${id}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="widget-content">
+                    <div class="steps">0</div>
+                    <p style="text-align: center; color: #666;">шагов сегодня</p>
+                    <div class="step-controls">
+                        <button class="action-btn" onclick="addSteps('${id}', 1000)">+1,000</button>
+                        <button class="action-btn" onclick="addSteps('${id}', 500)">+500</button>
+                        <button class="action-btn" onclick="resetSteps('${id}')">Сбросить</button>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+        
+        function createWeatherWidget(id) {
+            const div = document.createElement('div');
+            div.className = 'widget';
+            div.id = id;
+            div.innerHTML = `
+                <div class="widget-header">
+                    <div class="widget-title">
+                        <i class="fas fa-cloud-sun"></i>
+                        <span>Погода</span>
+                    </div>
+                    <div class="widget-controls">
+                        <button class="control-btn" onclick="toggleMinimize('${id}')">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button class="control-btn" onclick="removeWidget('${id}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="widget-content">
+                    <div style="text-align: center;">
+                        <i class="fas fa-sun" style="font-size: 48px; color: #FF9800;"></i>
+                        <h3 style="font-size: 36px; margin: 10px 0;">22°C</h3>
+                        <p style="color: #666;">Солнечно, Москва</p>
+                        <button class="action-btn" onclick="refreshWeather('${id}')" style="margin-top: 15px;">
+                            <i class="fas fa-sync-alt"></i> Обновить
+                        </button>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+        
+        function createQuoteWidget(id) {
+            const quotes = [
+                {text: "Здоровье — это главная жизненная ценность.", author: "Древняя мудрость"},
+                {text: "Успех — это сумма небольших усилий, повторяющихся изо дня в день.", author: "Роберт Кольер"},
+                {text: "Ваше тело может выдержать почти все. Ваша задача — убедить в этом свой разум.", author: "Неизвестный спортсмен"}
+            ];
+            
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            
+            const div = document.createElement('div');
+            div.className = 'widget';
+            div.id = id;
+            div.innerHTML = `
+                <div class="widget-header">
+                    <div class="widget-title">
+                        <i class="fas fa-quote-left"></i>
+                        <span>Мотивирующая цитата</span>
+                    </div>
+                    <div class="widget-controls">
+                        <button class="control-btn" onclick="toggleMinimize('${id}')">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button class="control-btn" onclick="removeWidget('${id}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="widget-content">
+                    <div style="padding: 15px; text-align: center;">
+                        <i class="fas fa-quote-left" style="color: #FF9800; opacity: 0.3; font-size: 24px;"></i>
+                        <p style="font-size: 18px; line-height: 1.5; margin: 15px 0;">${randomQuote.text}</p>
+                        <i class="fas fa-quote-right" style="color: #FF9800; opacity: 0.3; font-size: 24px;"></i>
+                        <p style="margin-top: 15px; color: #666; font-style: italic;">— ${randomQuote.author}</p>
+                        <button class="action-btn" onclick="newQuote('${id}')" style="margin-top: 15px;">
+                            <i class="fas fa-sync-alt"></i> Новая цитата
+                        </button>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+        
+        function removeWidget(id) {
+            const widget = document.getElementById(id);
+            if (widget) {
+                widget.remove();
+                widgets = widgets.filter(w => w.id !== id);
+                updateWidgetCount();
+                showNotification('Виджет удалён!');
+            }
+            
+            if (widgets.length === 0) {
+                const container = document.getElementById('widgetsContainer');
+                container.innerHTML = `
+                    <div class="empty-dashboard">
+                        <i class="fas fa-plus-circle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                        <h3>Добавьте первый виджет</h3>
+                        <p>Используйте кнопки выше для добавления виджетов</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function toggleMinimize(id) {
+            const widget = document.getElementById(id);
+            const content = widget.querySelector('.widget-content');
+            const btnIcon = widget.querySelector('.fa-minus, .fa-plus');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                btnIcon.className = 'fas fa-minus';
+            } else {
+                content.style.display = 'none';
+                btnIcon.className = 'fas fa-plus';
+            }
+        }
+        
+        function addSteps(widgetId, amount) {
+            const widget = document.getElementById(widgetId);
+            const stepsElement = widget.querySelector('.steps');
+            const currentSteps = parseInt(stepsElement.textContent) || 0;
+            stepsElement.textContent = (currentSteps + amount).toLocaleString();
+            showNotification(`Добавлено ${amount} шагов!`);
+        }
+        
+        function resetSteps(widgetId) {
+            const widget = document.getElementById(widgetId);
+            const stepsElement = widget.querySelector('.steps');
+            stepsElement.textContent = '0';
+            showNotification('Счётчик сброшен!');
+        }
+        
+        function refreshWeather(widgetId) {
+            showNotification('Погода обновлена!');
+        }
+        
+        function newQuote(widgetId) {
+            const quotes = [
+                {text: "Здоровье — это главная жизненная ценность.", author: "Древняя мудрость"},
+                {text: "Успех — это сумма небольших усилий, повторяющихся изо дня в день.", author: "Роберт Кольер"},
+                {text: "Ваше тело может выдержать почти все. Ваша задача — убедить в этом свой разум.", author: "Неизвестный спортсмен"},
+                {text: "Двигайтесь больше, сидите меньше.", author: "Современные врачи"},
+                {text: "Единственный способ сделать что-то очень хорошо — любить то, что ты делаешь.", author: "Стив Джобс"}
+            ];
+            
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            const widget = document.getElementById(widgetId);
+            const content = widget.querySelector('.widget-content');
+            content.innerHTML = `
+                <div style="padding: 15px; text-align: center;">
+                    <i class="fas fa-quote-left" style="color: #FF9800; opacity: 0.3; font-size: 24px;"></i>
+                    <p style="font-size: 18px; line-height: 1.5; margin: 15px 0;">${randomQuote.text}</p>
+                    <i class="fas fa-quote-right" style="color: #FF9800; opacity: 0.3; font-size: 24px;"></i>
+                    <p style="margin-top: 15px; color: #666; font-style: italic;">— ${randomQuote.author}</p>
+                    <button class="action-btn" onclick="newQuote('${widgetId}')" style="margin-top: 15px;">
+                        <i class="fas fa-sync-alt"></i> Новая цитата
+                    </button>
+                </div>
+            `;
+            showNotification('Новая цитата загружена!');
+        }
+        
+        function clearDashboard() {
+            if (confirm('Удалить все виджеты?')) {
+                const container = document.getElementById('widgetsContainer');
+                container.innerHTML = '';
+                widgets = [];
+                updateWidgetCount();
+                
+                container.innerHTML = `
+                    <div class="empty-dashboard">
+                        <i class="fas fa-plus-circle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                        <h3>Добавьте первый виджет</h3>
+                        <p>Используйте кнопки выше для добавления виджетов</p>
+                    </div>
+                `;
+                
+                showNotification('Панель очищена!');
+            }
+        }
+        
+        function updateWidgetCount() {
+            document.getElementById('widgetCount').textContent = widgets.length;
+        }
+        
+        function showNotification(message) {
+            // Удаляем старые уведомления
+            const oldNotifications = document.querySelectorAll('.notification');
+            oldNotifications.forEach(n => n.remove());
+            
+            // Создаем новое уведомление
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Удаляем через 3 секунды
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Фитнес-дашборд загружен!');
+            updateWidgetCount();
+        });
+    </script>
+</body>
+</html>
